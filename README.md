@@ -1,89 +1,51 @@
-Customer Sentiment Analysis 📊
-An end-to-end Deep Learning project that classifies customer reviews into three sentiment categories: Negative, Neutral, and Positive. This repository includes text preprocessing, custom model training using a Bidirectional LSTM, and out-of-the-box inference using a pre-trained Hugging Face Transformer.
+# Customer Sentiment Analysis
 
-🚀 Key Features
-Text Preprocessing: Cleans review text by lowercasing and stripping punctuation.
+A notebook project for three-class customer-review sentiment classification. It compares a custom Bidirectional LSTM with a pretrained Hugging Face sentiment pipeline.
 
-Tokenization & Padding: Uses TensorFlow/Keras Tokenizer and pad_sequences to prepare text data for neural networks.
+## Project contents
 
-Custom Deep Learning Model: A robust Bidirectional LSTM model with an Embedding layer and Dropout for regularization.
+- `sentiment_analysis.ipynb` — preprocessing, model training, plots, classification report, and example inference.
+- `Customer_Sentiment.csv` — dataset used by the notebook.
 
-Pre-trained Transformer Integration: Demonstrates how to load and use a pre-trained state-of-the-art RoBERTa model (cardiffnlp/twitter-roberta-base-sentiment) via Hugging Face's pipeline for comparison.
+## Model workflow
 
-Inference Pipeline: Includes a ready-to-use prediction function to evaluate new, unseen text instantly.
+1. Map negative, neutral, and positive labels to three classes.
+2. Lowercase and clean review text.
+3. Tokenize to a 5,000-word vocabulary and pad sequences to 100 tokens.
+4. Train an Embedding → Bidirectional LSTM → Dropout → Dense classifier for five epochs.
+5. Compare example predictions with `cardiffnlp/twitter-roberta-base-sentiment`.
 
-🛠️ Technologies & Libraries Used
-Python 3
+The notebook uses a random 80/20 split. It passes the 20% split as validation data during training and then reports metrics on that same split, so those results are not an independent test estimate.
 
-TensorFlow / Keras: For building, training, and evaluating the Bidirectional LSTM model.
+## Results and limits
 
-Scikit-learn: For data splitting (train_test_split).
+The saved notebook output reports precision, recall, and F1 rounded to **1.00** for all three classes on 5,000 examples. That unusually perfect result needs further investigation. The validation examples are reused for epoch selection, and the notebook does not show a duplicate or leakage audit or evaluation on an independent dataset. Do not present these values as evidence of real-world accuracy until the evaluation is redesigned and reproduced.
 
-Hugging Face Transformers: For utilizing pre-trained NLP models.
+The pretrained transformer is demonstrated as a comparison path. Its result depends on the downloaded model and runtime environment.
 
-Pandas & NumPy: For data manipulation and mathematical operations.
+## Setup
 
-Matplotlib: For visualizing training accuracy and loss histories.
+Python 3.10+ is recommended.
 
-Regex (re): For string manipulation and text cleaning.
-
-📂 Dataset
-The model is trained on a dataset containing 25,000 customer reviews (Customer_Sentiment.csv).
-
-Classes: The sentiments are mapped to 3 distinct categories:
-
-0 : Negative
-
-1 : Neutral
-
-2 : Positive
-
-Split: 20,000 reviews are used for training and 5,000 for testing.
-
-🧠 Model Architecture
-The custom neural network is built using the Keras Sequential API and consists of the following layers:
-
-Embedding Layer: Vocabulary size of 5,000, embedding dimension of 64, and input length of 100.
-
-Bidirectional LSTM: 64 units to capture context from both past and future words.
-
-Dropout Layer: Set to 0.5 to prevent overfitting.
-
-Dense Layer: 32 units with a ReLU activation function.
-
-Output Dense Layer: 3 units with a Softmax activation function to output category probabilities.
-
-⚙️ Installation & Setup
-Clone the repository:
-
-Bash
-git clone https://github.com/wide-shunks-67/Sentiment-Analysis-Model
+```bash
+git clone https://github.com/wide-shunks-67/Sentiment-Analysis-Model.git
 cd Sentiment-Analysis-Model
-Install the required dependencies:
-
-Bash
-pip install pandas numpy scikit-learn tensorflow transformers matplotlib
-Ensure the dataset (Customer_Sentiment.csv) is placed in the root directory.
-
-Run the Jupyter Notebook:
-
-Bash
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS/Linux:
+# source .venv/bin/activate
+pip install -r requirements.txt
 jupyter notebook sentiment_analysis.ipynb
-💻 Usage / Inference
-You can use the built-in predict_sentiment(text) function inside the notebook to classify your own sentences.
+```
 
-Python
-# Example Usage
-review = "product was great"
-print(predict_sentiment(review))
-# Output: Positive (Confidence: 0.93)
+The notebook reads `Customer_Sentiment.csv` from the repository root. Hugging Face downloads the transformer model the first time that comparison cell runs.
 
-review2 = "the food delivery was not on time"
-print(predict_sentiment(review2))
-# Output: Negative (Confidence: 1.00)
-📈 Results
-The Bidirectional LSTM was trained for 5 epochs using categorical crossentropy and the Adam optimizer.
+## Next improvements
 
-It achieves incredibly high accuracy on both the training and validation splits. Accuracy and loss progression are plotted via Matplotlib within the notebook.
+- Add a separate train, validation, and test split, with stratification.
+- Audit duplicate and near-duplicate reviews and possible label leakage.
+- Report class-level metrics and confusion matrix from a clean held-out test set.
+- Record the dataset source and license.
+- Save the tokenizer and model together if standalone inference is needed.
 
-The notebook also showcases zero-shot predictions using the robust cardiffnlp/twitter-roberta-base-sentiment model to compare confidence scores against the custom LSTM.
